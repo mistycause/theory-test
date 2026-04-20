@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F2F1ED">
+<title>UK Theory Test</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg: #F2F1ED;
+  --surface: #FFFFFF;
+  --surface2: #ECEAE4;
+  --border: #D8D6CF;
+  --text: #18170F;
+  --text2: #5C5A53;
+  --text3: #9B9990;
+  --blue: #1A4FD6;
+  --blue-lt: #EBF0FD;
+  --blue-dk: #0F357A;
+  --green: #1A7A3C;
+  --green-lt: #E8F7EE;
+  --red: #B8291A;
+  --red-lt: #FCECEA;
+  --amber: #A85C00;
+  --amber-lt: #FEF5E7;
+  --r: 12px;
+  --r-lg: 18px;
+}
+
+html, body { min-height: 100%; }
+
+body {
+  font-family: -apple-system, 'DM Sans', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: env(safe-area-inset-bottom, 16px);
+}
+
+.page {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 2rem;
+}
+
+/* Header */
+.hdr { display: flex; align-items: center; gap: 12px; margin-bottom: 0.2rem; }
+.hdr-icon {
+  width: 40px; height: 40px; border-radius: 11px;
+  background: var(--blue); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.hdr-icon svg { width: 22px; height: 22px; fill: #fff; }
+.hdr h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.4px; }
+.hdr-sub { font-size: 13px; color: var(--text3); margin-bottom: 1.5rem; padding-left: 52px; }
+
+/* Section label */
+.lbl {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.09em;
+  text-transform: uppercase; color: var(--text3);
+  margin-bottom: 8px; margin-top: 1.5rem; display: block;
+}
+
+/* Stats */
+.stats-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 12px 8px; text-align: center; }
+.stat-val { font-size: 24px; font-weight: 600; letter-spacing: -0.5px; }
+.stat-lbl { font-size: 11px; color: var(--text3); margin-top: 1px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* Topic grid */
+.topic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.topic-btn {
+  background: var(--surface); border: 2px solid var(--border); border-radius: var(--r);
+  padding: 13px 12px; cursor: pointer; text-align: left;
+  font-size: 14px; font-weight: 500; color: var(--text2);
+  font-family: inherit; line-height: 1.35;
+  display: flex; flex-direction: column; gap: 4px;
+  min-height: 60px;
+  touch-action: manipulation;
+}
+.topic-btn.active { border-color: var(--blue); background: var(--blue-lt); color: var(--blue-dk); font-weight: 600; }
+.t-label { display: flex; align-items: center; gap: 5px; }
+.topic-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); flex-shrink: 0; }
+.q-count { font-size: 11px; color: var(--text3); font-weight: 400; }
+
+/* Mode pills */
+.mode-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.mode-btn {
+  padding: 11px 18px; border-radius: 100px; border: 2px solid var(--border);
+  background: var(--surface); color: var(--text2); font-size: 14px; font-weight: 500;
+  cursor: pointer; font-family: inherit;
+  touch-action: manipulation;
+}
+.mode-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+/* Notice */
+.notice {
+  background: var(--amber-lt); border: 1px solid #F5CFA0; border-radius: var(--r);
+  padding: 12px 14px; font-size: 13px; color: var(--amber); margin-top: 1.25rem; line-height: 1.6;
+}
+
+/* Start button — inline, not sticky */
+.start-btn {
+  display: block; width: 100%; padding: 17px; border-radius: var(--r-lg);
+  background: var(--blue); color: #fff; font-size: 17px; font-weight: 600;
+  border: none; cursor: pointer; margin-top: 1.5rem;
+  font-family: inherit; letter-spacing: -0.2px;
+  touch-action: manipulation;
+}
+.start-btn:active { background: var(--blue-dk); }
+
+/* Back button */
+.back-btn {
+  background: none; border: none; color: var(--text3); font-size: 15px;
+  cursor: pointer; font-family: inherit; padding: 8px 0;
+  display: inline-flex; align-items: center; gap: 4px;
+  touch-action: manipulation; margin-bottom: 1rem;
+}
+
+/* Question screen */
+.q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+.q-badge {
+  font-size: 11px; font-weight: 600; padding: 4px 11px; border-radius: 100px;
+  background: var(--blue-lt); color: var(--blue-dk); letter-spacing: 0.03em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55%;
+}
+.q-num { font-size: 13px; color: var(--text3); white-space: nowrap; flex-shrink: 0; }
+
+.prog-track { height: 4px; background: var(--border); border-radius: 2px; margin-bottom: 1rem; overflow: hidden; }
+.prog-fill { height: 100%; background: var(--blue); border-radius: 2px; transition: width 0.35s ease; }
+
+.q-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  padding: 1.25rem; margin-bottom: 12px;
+}
+.q-text { font-size: 17px; font-weight: 500; line-height: 1.55; margin-bottom: 1.25rem; }
+
+.opts { display: flex; flex-direction: column; gap: 9px; }
+.opt-btn {
+  padding: 15px 14px; border-radius: var(--r); border: 2px solid var(--border);
+  background: var(--surface2); color: var(--text); font-size: 15px; text-align: left;
+  cursor: pointer; font-family: inherit; line-height: 1.45;
+  min-height: 54px;
+  touch-action: manipulation;
+}
+.opt-btn:active:not([disabled]) { background: var(--blue-lt); border-color: var(--blue); }
+.opt-btn.correct { background: var(--green-lt); border-color: var(--green); color: var(--green); font-weight: 600; }
+.opt-btn.wrong { background: var(--red-lt); border-color: var(--red); color: var(--red); }
+.opt-btn[disabled] { cursor: default; }
+
+.explanation {
+  margin-top: 12px; padding: 13px 14px; background: #EEF2FD;
+  border-left: 3px solid var(--blue); border-radius: 0 var(--r) var(--r) 0;
+  font-size: 14px; color: var(--blue-dk); line-height: 1.7; display: none;
+}
+
+/* Result + Next row — inline below question */
+.result-row {
+  display: none; align-items: center; justify-content: space-between;
+  gap: 12px; margin-top: 10px; padding: 4px 0;
+}
+.res-lbl { font-size: 16px; font-weight: 700; }
+.res-lbl.ok { color: var(--green); }
+.res-lbl.bad { color: var(--red); }
+.next-btn {
+  padding: 14px 28px; border-radius: 100px; background: var(--blue); color: #fff;
+  font-size: 15px; font-weight: 600; border: none; cursor: pointer;
+  font-family: inherit; white-space: nowrap;
+  touch-action: manipulation;
+}
+.next-btn:active { background: var(--blue-dk); }
+
+/* Results screen */
+.result-hero {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  padding: 2rem 1.5rem; text-align: center; margin-bottom: 1rem;
+}
+.big-pct { font-size: 76px; font-weight: 600; letter-spacing: -3px; line-height: 1; }
+.big-pct.pass { color: var(--green); }
+.big-pct.fail { color: var(--red); }
+.verdict { font-size: 20px; font-weight: 600; margin-top: 10px; }
+.verdict-sub { font-size: 14px; color: var(--text2); margin-top: 5px; line-height: 1.5; }
+.pass-bar { height: 5px; border-radius: 3px; background: var(--border); margin: 1.5rem auto 0; overflow: hidden; }
+.pass-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+
+/* Screens */
+.screen { display: none; }
+.screen.active { display: block; }
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="scr-home" class="screen active">
+  <div class="page">
+    <div class="hdr">
+      <div class="hdr-icon">
+        <svg viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.85 7h10.29l1.08 3.11H5.77L6.85 7zM19 17H5v-5h14v5z"/><circle cx="7.5" cy="14.5" r="1.5"/><circle cx="16.5" cy="14.5" r="1.5"/></svg>
+      </div>
+      <h1>Theory Test</h1>
+    </div>
+    <p class="hdr-sub">UK DVSA · 160+ questions · fully offline</p>
+
+    <div id="stats-sec" style="display:none">
+      <span class="lbl">Your progress</span>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-val" id="st-ans">0</div><div class="stat-lbl">Done</div></div>
+        <div class="stat-card"><div class="stat-val" id="st-acc">—</div><div class="stat-lbl">Score</div></div>
+        <div class="stat-card"><div class="stat-val" id="st-str">0</div><div class="stat-lbl">Streak</div></div>
+      </div>
+    </div>
+
+    <span class="lbl">Topic <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:12px">(optional — leave blank for random)</span></span>
+    <div class="topic-grid" id="topic-grid"></div>
+
+    <span class="lbl">Mode</span>
+    <div class="mode-row" id="mode-row">
+      <button class="mode-btn active" data-mode="practice">Practice (10 Q)</button>
+      <button class="mode-btn" data-mode="mock">Mock test (50 Q)</button>
+      <button class="mode-btn" data-mode="weak">Weak areas</button>
+    </div>
+
+    <div class="notice">ℹ️ The real test has 50 questions. You need 43 correct (86%) to pass, with a 57-minute time limit.</div>
+
+    <button class="start-btn" id="start-btn">Start practice</button>
+  </div>
+</div>
+
+<!-- QUESTION -->
+<div id="scr-q" class="screen">
+  <div class="page">
+    <button class="back-btn" id="back-btn">← Back</button>
+    <div class="q-header">
+      <span class="q-badge" id="q-badge">Topic</span>
+      <span class="q-num" id="q-num">1 / 10</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+    <div class="q-card" id="q-card"></div>
+    <div class="result-row" id="result-row">
+      <span class="res-lbl" id="res-lbl"></span>
+      <button class="next-btn" id="next-btn">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="scr-results" class="screen">
+  <div class="page">
+    <div class="result-hero">
+      <div class="big-pct" id="r-pct">0%</div>
+      <div class="verdict" id="r-verdict"></div>
+      <div class="verdict-sub" id="r-sub"></div>
+      <div class="pass-bar"><div class="pass-fill" id="r-bar" style="width:0%"></div></div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-val" id="r-correct">0</div><div class="stat-lbl">Correct</div></div>
+      <div class="stat-card"><div class="stat-val" id="r-wrong">0</div><div class="stat-lbl">Wrong</div></div>
+      <div class="stat-card"><div class="stat-val" id="r-total">0</div><div class="stat-lbl">Total</div></div>
+    </div>
+    <button class="start-btn" id="again-btn">Try another session</button>
+  </div>
+</div>
+
+<script>
+// ── Question bank ──────────────────────────────────────────────────────────
+var QB = {
+alertness:[
+  {q:"What should you do if you feel tired while driving on a long journey?",o:["Open a window and carry on","Stop somewhere safe and take a rest","Turn up the radio to stay alert","Drink a strong coffee and continue"],c:1,e:"The only safe remedy for tiredness is sleep. Pull over somewhere safe — such as a service area — and rest for at least 15 minutes. Caffeine and fresh air are temporary measures only."},
+  {q:"Which of the following are signs that you are becoming tired while driving?",o:["Your eyes feel dry and you blink less","You find it hard to concentrate and your eyes feel heavy","Your reaction times improve","You begin to drive faster"],c:1,e:"Heavy eyes and difficulty concentrating are classic signs of fatigue. If you notice these, stop as soon as it is safe to do so. (Highway Code Rule 91)"},
+  {q:"You are driving on a motorway and feel very sleepy. What should you do?",o:["Speed up to reach your destination sooner","Leave at the next exit and find somewhere to rest","Slap your face to stay awake","Switch on your hazard lights and slow down"],c:1,e:"Leave the motorway at the next exit and find a safe place to stop. Stopping on the hard shoulder except in an emergency is illegal."},
+  {q:"How does alcohol affect your driving ability?",o:["It improves confidence and reaction time","It has no effect below the legal limit","It slows reaction times and impairs judgement","It only affects drivers over 60"],c:2,e:"Alcohol slows your reaction time, affects your judgement of speed and distance, and gives false confidence — all of which increase crash risk. (Road Traffic Act 1988)"},
+  {q:"You are driving and feel unwell. What should you do?",o:["Continue — illness rarely affects driving","Stop safely and do not drive if you are not fit to do so","Take medication and continue","Lower your speed by 10 mph"],c:1,e:"Being unwell can affect concentration, reaction time and decision-making. The Highway Code advises you not to drive if you are not fit to do so. (Rule 90)"},
+  {q:"What effect can medication have on your driving?",o:["It always improves alertness","It can cause drowsiness and slow reactions","It has no effect unless prescribed for driving","It only affects driving over 70 mph"],c:1,e:"Many medicines — including some antihistamines, painkillers and cold remedies — can cause drowsiness. Always read the label and consult your pharmacist before driving. (Rule 90)"},
+  {q:"What is the legal blood alcohol limit in England, Wales and Northern Ireland?",o:["35 micrograms per 100 ml of breath","50 mg per 100 ml of blood","80 mg per 100 ml of blood","100 mg per 100 ml of blood"],c:2,e:"In England, Wales and Northern Ireland the legal limit is 80 mg of alcohol per 100 ml of blood (or 35 micrograms per 100 ml of breath). Scotland has a lower limit of 50 mg/100 ml."},
+  {q:"You are approaching a junction and the sun is directly in your eyes. What should you do?",o:["Speed up to get past quickly","Slow down and be ready to stop","Turn your headlights on full beam","Sound your horn to warn other drivers"],c:1,e:"Slow down, use your sun visor and be ready to stop. Sun glare can temporarily blind you and you must be able to stop in the distance you can see to be clear."},
+  {q:"How can you reduce the risk of tiredness on a long motorway journey?",o:["Drive at a higher speed","Plan regular rest stops at least every two hours","Drink energy drinks continuously","Keep the heater turned right up"],c:1,e:"Plan breaks every two hours or so. Motorways can be monotonous, which accelerates fatigue. (Highway Code Rule 91)"},
+  {q:"Which drugs can legally affect your fitness to drive?",o:["Only illegal drugs","Only alcohol","Both prescribed medication and illegal drugs","Neither, if taken in small amounts"],c:2,e:"Both prescribed drugs (e.g. some sedatives, strong painkillers) and illegal drugs can impair your fitness to drive. Drug-driving laws apply to both categories. (Rule 90)"},
+  {q:"Using a hand-held mobile phone while driving is:",o:["Legal if stopped at red traffic lights","Illegal at all times when the engine is running","Legal if using speakerphone","Legal on motorways only"],c:1,e:"Using a hand-held mobile phone while driving is illegal at all times the vehicle is moving, or when stationary with the engine running. Fixed penalties apply. (Rule 149)"},
+  {q:"What is the minimum eyesight standard for driving?",o:["Reading a number plate at 15 metres","Reading a number plate at 20 metres","Reading a number plate at 25 metres","Passing an optician test annually"],c:1,e:"You must be able to read a standard number plate in good daylight at 20 metres. If you need glasses to do this, you must wear them when driving. (Rule 92)"},
+],
+attitude:[
+  {q:"What should you do when another driver makes a mistake that affects you?",o:["Flash your headlights angrily","Sound your horn continuously","Try not to retaliate and stay calm","Chase the other vehicle"],c:2,e:"Aggressive responses can escalate situations dangerously. Stay calm — the other driver may not even be aware of their error. (Highway Code Rule 147)"},
+  {q:"What is meant by 'road rage'?",o:["Driving enthusiastically on open roads","Angry, aggressive behaviour by drivers","Using your horn incorrectly","Speeding on motorways"],c:1,e:"Road rage is uncontrolled anger expressed by a driver, often directed at other road users. It is dangerous and can lead to serious incidents and criminal charges. (Rule 147)"},
+  {q:"You are waiting to emerge from a side road when another driver flashes their headlights. What should you do?",o:["Emerge immediately — they are giving way","Only proceed when you are sure it is safe","Sound your horn in acknowledgement","Reverse to let them pass"],c:1,e:"A headlight flash is merely an acknowledgement — it does not legally give you right of way. Always make your own assessment that it is safe before proceeding. (Rule 110)"},
+  {q:"How should you react when an emergency vehicle with flashing lights approaches from behind?",o:["Speed up to stay ahead","Pull over safely as soon as possible and let it pass","Brake sharply wherever you are","Ignore it — they will go around you"],c:1,e:"When an emergency vehicle approaches, pull over safely and let it pass. Do not mount the pavement. Check it is safe first. (Rule 219)"},
+  {q:"A driver behind you is flashing their headlights to pressure you to speed up. You should:",o:["Increase your speed","Brake suddenly to teach them a lesson","Maintain a safe speed and let them overtake when safe","Sound your horn and pull over"],c:2,e:"Maintain your safe speed and, when it is safe to do so, allow the driver behind to overtake. Do not be intimidated into speeding. Retaliation is dangerous."},
+  {q:"What does 'tailgating' mean?",o:["Driving with your boot open","Following another vehicle too closely","Using hand gestures at other drivers","Reversing into a parking space"],c:1,e:"Tailgating means following the vehicle ahead too closely. It reduces reaction time and is a major cause of motorway pile-ups. (Rule 126)"},
+  {q:"You are on a narrow country lane and there is a passing place on your left. What should you do?",o:["Insist the other driver reverses","Pull into the passing place to let the other car by","Sound your horn and continue","Switch to full beam to warn the driver"],c:1,e:"If the passing place is on your side, pull into it. If it is on the other side, wait opposite it. (Rule 155)"},
+  {q:"What attitude should you have towards cyclists when overtaking?",o:["Overtake as quickly as possible","Give them at least 1.5 metres of space and pass slowly","Sound your horn first to warn them","Overtake only on dual carriageways"],c:1,e:"Highway Code Rule 163 requires drivers to give cyclists at least 1.5 metres of clearance when overtaking, and more if travelling above 30 mph."},
+  {q:"When should you use your horn?",o:["To greet friends","To warn others of your presence when necessary","When another driver annoys you","When you are stationary in traffic"],c:1,e:"The horn should only be used to warn other road users of your presence. It must not be used aggressively or in stationary traffic. In built-up areas it must not be used between 11:30 pm and 7:00 am. (Rules 112-113)"},
+  {q:"What is the correct response if you feel angry or upset before a journey?",o:["Drive faster to release stress","Delay your journey until you have calmed down","Turn the music up","It makes no difference to driving"],c:1,e:"Emotional states such as anger or anxiety affect concentration, judgement and reaction time. If you feel this way, postpone your journey if possible. (Rule 90)"},
+],
+safety:[
+  {q:"How often should you check your tyre pressures?",o:["Once a year","Only when a tyre looks flat","At least once a week, and before long journeys","Only at MOT time"],c:2,e:"Tyre pressures should be checked at least weekly and before long journeys, when tyres are cold. Incorrect pressure affects handling, braking and fuel economy. (Rule 227)"},
+  {q:"What is the legal minimum tread depth for car tyres in the UK?",o:["1 mm across the central three-quarters","1.6 mm across the central three-quarters","2.5 mm across the full width","3 mm across the central three-quarters"],c:1,e:"Car tyres must have a minimum tread depth of 1.6 mm across the central three-quarters of the tyre and around the entire circumference. (Rule 227)"},
+  {q:"When should you switch on your headlights?",o:["Only in complete darkness","At night and in poor visibility conditions","Only on motorways at night","Only when other drivers have theirs on"],c:1,e:"Headlights must be used at night and in poor visibility — such as fog, heavy rain or snow. (Rules 113-115)"},
+  {q:"What checks should you carry out on your vehicle before a long journey?",o:["Only fuel and oil","Fuel, oil, water, tyres, lights and windscreen washer fluid","Only tyre pressure","Only the windscreen washer"],c:1,e:"Before a long journey check fuel, engine oil, coolant, windscreen washer fluid, tyre pressure and condition, and all lights. (Rule 89)"},
+  {q:"What does a red warning light on your dashboard typically indicate?",o:["A minor fault that can wait for the next service","A serious problem requiring immediate attention","A request for a routine service","Cruise control is engaged"],c:1,e:"Red warning lights indicate a serious problem. You should stop safely as soon as possible and seek assistance. Do not ignore red warning lights."},
+  {q:"What is the purpose of an MOT test?",o:["To check that your car is the correct colour","To ensure the vehicle meets minimum safety standards","To check that your road tax is paid","To measure fuel economy"],c:1,e:"An MOT test checks that a vehicle meets the minimum road safety and environmental standards. Most cars require an MOT from three years old. (Road Traffic Act 1988)"},
+  {q:"When must you use dipped headlights during the day?",o:["Never — daytime running lights are sufficient","In poor visibility such as fog or heavy rain","Only on motorways","Only in tunnels"],c:1,e:"Use dipped headlights whenever visibility is seriously reduced — typically when you cannot see for more than 100 metres. (Rule 226)"},
+  {q:"What should you do if your brakes feel spongy?",o:["Top up the brake fluid and continue","Pump the brakes to firm them up","Stop driving and have the brakes inspected immediately","Drive slowly until you reach a garage"],c:2,e:"Spongy brakes usually indicate air in the brake fluid or a hydraulic failure. This is a serious safety defect — do not drive the vehicle until it has been inspected by a qualified mechanic."},
+  {q:"Why is it important to keep your windscreen clean?",o:["For appearance only","To maintain a clear view of the road at all times","Only important in winter","To reduce the cost of insurance"],c:1,e:"A dirty or smeared windscreen can impair visibility, especially when driving towards the sun or oncoming headlights at night. (Rule 229)"},
+  {q:"You notice your vehicle is using more fuel than usual. What could this indicate?",o:["The engine is running efficiently","Low tyre pressure, engine problems or a heavy load","The fuel is of better quality","The ambient temperature has dropped"],c:1,e:"Increased fuel consumption can indicate under-inflated tyres, engine faults, a dirty air filter, or a heavy load."},
+],
+hazard:[
+  {q:"What is a hazard?",o:["Any road marking","Any situation that may require you to change speed or direction","A motorway junction","A pedestrian crossing"],c:1,e:"A hazard is any situation that may cause you to alter your speed or direction. Effective hazard perception allows you to react earlier and more safely."},
+  {q:"You see a ball roll into the road ahead. What should you do?",o:["Sound your horn and maintain speed","Slow down — a child may run out to retrieve it","Flash your headlights","Continue — balls do not affect driving"],c:1,e:"A ball in the road strongly suggests a child may follow. Slow down and be prepared to stop. Children often chase objects into the road without looking. (Rule 206)"},
+  {q:"What is the stopping distance at 70 mph in dry conditions?",o:["53 metres","73 metres","96 metres","75 metres"],c:2,e:"At 70 mph the overall stopping distance is 96 metres — 24 metres thinking distance plus 75 metres braking distance. (Highway Code stopping distances table)"},
+  {q:"What is the stopping distance at 30 mph in dry conditions?",o:["12 metres","23 metres","36 metres","48 metres"],c:1,e:"At 30 mph the stopping distance is 23 metres — 9 metres thinking distance plus 14 metres braking distance. This is about six car lengths. (Highway Code)"},
+  {q:"You are following a large lorry. Why is it important to keep a greater distance?",o:["Lorries travel faster than cars","Your view ahead is restricted and braking distances are longer","Lorries have a wider turning circle","Lorries always have right of way"],c:1,e:"Lorries restrict your view of the road ahead. Keeping back increases your forward visibility and gives you more time and space to react to hazards. (Rule 160)"},
+  {q:"What is a 'blind spot'?",o:["An area of your windscreen that is dirty","An area not visible in your mirrors","The area directly behind the vehicle","A road without street lighting"],c:1,e:"Blind spots are areas around your vehicle not visible in your mirrors. You must check over your shoulder before changing lanes or pulling away. (Rule 161)"},
+  {q:"You are approaching a zebra crossing where a pedestrian is waiting. What should you do?",o:["Sound your horn and continue","Slow down and be prepared to stop","Only stop if they have stepped onto the crossing","Flash your headlights and continue"],c:1,e:"You must give way to pedestrians on a zebra crossing. Slow down early — they may step out. (Highway Code Rule 195)"},
+  {q:"What does a flashing amber light at a pelican crossing mean?",o:["Stop — pedestrians have priority","Give way to pedestrians who are on the crossing","The crossing is out of order","Proceed without stopping"],c:1,e:"A flashing amber light at a pelican crossing means give way to pedestrians who are already on the crossing. If it is clear, you may proceed. (Rule 196)"},
+  {q:"You are driving in fog. Which lights should you use?",o:["Main beam headlights","Dipped headlights and rear fog lights if visibility is below 100 metres","Hazard warning lights","Sidelights only"],c:1,e:"In fog, use dipped headlights and rear fog lights when visibility falls below 100 metres. Switch off rear fog lights when visibility improves. (Rules 226, 236)"},
+  {q:"Why should you reduce speed when passing parked cars?",o:["Parked cars are wider than moving cars","A driver or passenger may open a door without warning","Parked cars slow down other traffic","The road narrows near parked cars"],c:1,e:"Car doors can be opened suddenly without warning — known as being 'doored'. Pass parked cars at a safe distance and reduce speed. (Rule 163)"},
+  {q:"A horse and rider are ahead of you. What should you do?",o:["Sound your horn to alert the rider","Pass wide and slow — at least 2 metres away","Flash your headlights","Overtake quickly to minimise disturbance"],c:1,e:"Horses can be easily startled by vehicles. Pass slowly (no faster than 10 mph) and give at least 2 metres of clearance. Do not use the horn or accelerate sharply. (Rule 215)"},
+  {q:"What hazard should you be aware of when driving past a school?",o:["Buses pulling out","Children running into the road","Ice on the road in summer","Teachers directing traffic"],c:1,e:"Near schools, children may run into the road without looking, especially at the start and end of the school day. Slow down and be ready to stop. (Rule 206)"},
+],
+vulnerable:[
+  {q:"When passing a cyclist, how much space should you give them?",o:["At least 0.5 metres","At least 1 metre","At least 1.5 metres","As much space as you would give a car"],c:2,e:"Highway Code Rule 163 requires drivers to give cyclists at least 1.5 metres of clearance when passing. Give more room at higher speeds."},
+  {q:"At a junction, who has priority — you turning left or a cyclist going straight ahead?",o:["You, because you are the larger vehicle","You, if you arrived first","The cyclist going straight ahead","It depends on road markings"],c:2,e:"A cyclist going straight ahead has priority over a vehicle turning left across their path. Always check for cyclists before turning. (Rule 170)"},
+  {q:"What should you do when you see a blind pedestrian with a white cane at the kerb?",o:["Sound your horn to alert them","Stop and wait until they have crossed safely","Flash your lights and drive past","They must wait for a gap in traffic like everyone else"],c:1,e:"A person with a white cane is blind or partially sighted. They cannot see your vehicle. You must wait until they have safely crossed before moving. (Rule 204)"},
+  {q:"A motorcyclist ahead is moving out to pass a parked car. What should you do?",o:["Overtake the motorcyclist before they move out","Slow down and give them room to manoeuvre","Sound your horn to warn them","Flash your headlights"],c:1,e:"Motorcyclists need space to manoeuvre safely around hazards. Slow down and give them room. (Rule 212)"},
+  {q:"What does it mean when a pedestrian is crossing a road you are turning into?",o:["You have priority as you are turning","They have priority and you must give way","They should wait for you","Priority depends on the speed of the vehicle"],c:1,e:"Pedestrians crossing a road you are turning into have priority. You must give way to them. (Highway Code Rule 170)"},
+  {q:"You see an elderly person struggling to cross the road. What should you do?",o:["Sound your horn to let them know you are there","Wait patiently for them to cross","Edge forward to hurry them along","Flash your headlights"],c:1,e:"Elderly people may be slow to cross, have difficulty judging speeds, or have restricted mobility. Wait patiently with your vehicle stationary. (Rule 206)"},
+  {q:"At a toucan crossing, who can use the crossing?",o:["Only pedestrians","Only cyclists","Pedestrians and cyclists","Pedestrians, cyclists and horses"],c:2,e:"A toucan crossing is designed for both pedestrians and cyclists — hence 'two can' cross. Cyclists do not need to dismount. (Rule 197)"},
+  {q:"What is the minimum age for a child to sit in the front seat without a child seat?",o:["12 years or 135 cm tall","10 years or 120 cm tall","14 years","Any age in an adult seatbelt"],c:0,e:"Children must use an appropriate child seat until they are 12 years old or 135 cm tall, whichever comes first. After that they must use an adult seatbelt. (Rule 102)"},
+  {q:"A motorcyclist is in your blind spot. How can you check for them before changing lanes?",o:["Use only your mirrors","Use your mirrors and then look over your shoulder into the blind spot","Sound your horn and move over","Use the wing mirror on the other side"],c:1,e:"Mirrors do not cover all areas around your vehicle. Always check your mirrors then look over your shoulder into the blind spot before changing lanes. (Rule 161)"},
+],
+motorway:[
+  {q:"What is the national speed limit on a motorway for cars?",o:["60 mph","70 mph","80 mph","90 mph"],c:1,e:"The national speed limit on motorways for cars and motorcycles is 70 mph. This is a maximum — drive at a speed appropriate to the conditions. (Road Traffic Regulation Act 1984)"},
+  {q:"What should you do if you break down on a motorway?",o:["Stop in the left-hand lane and switch on hazard lights","Move to the hard shoulder, switch on hazard lights, exit from the left and call for help","Walk along the motorway to the nearest junction","Continue driving to the next service station"],c:1,e:"If you break down on a motorway, pull onto the hard shoulder, switch on hazard lights, exit from the nearside door, move behind the barrier and call for help. (Rule 274)"},
+  {q:"Which lane should you normally drive in on a motorway?",o:["The middle lane","The right-hand (outside) lane","The left-hand lane","Whichever is less busy"],c:2,e:"Keep left on a motorway unless overtaking. Middle-lane hogging is an offence under careless driving rules. Move back to the left lane after overtaking. (Rule 264)"},
+  {q:"What does a red 'X' shown above a motorway lane mean?",o:["Slow down — road works ahead","That lane is closed — do not drive in it","An accident is being cleared","Emergency vehicles ahead"],c:1,e:"A red 'X' on a motorway sign means the lane is closed. You must not drive in that lane. (Rule 258)"},
+  {q:"What is the speed limit on a motorway for a car towing a trailer?",o:["50 mph","60 mph","70 mph","55 mph"],c:1,e:"Cars towing trailers are limited to 60 mph on motorways. They are also banned from the outside (right-hand) lane. (Road Traffic Regulation Act 1984)"},
+  {q:"When can you use the hard shoulder on a motorway?",o:["When traffic is slow","To overtake stationary traffic","In an emergency only","To take a rest break"],c:2,e:"The hard shoulder must only be used in a breakdown or emergency — unless signs indicate otherwise on a smart motorway. (Rule 269)"},
+  {q:"What should you do when joining a motorway from a slip road?",o:["Stop at the end of the slip road and wait for a gap","Give way to motorway traffic and match your speed to join safely","Use the hard shoulder if there is no gap","Flash your headlights to signal your intention"],c:1,e:"Accelerate on the slip road to match the speed of motorway traffic and give way to vehicles already on the motorway. (Rule 259)"},
+  {q:"Can you reverse on a motorway?",o:["Yes, if you have missed your exit","Yes, on the hard shoulder only","No — never reverse on a motorway","Only during daylight hours"],c:2,e:"Reversing on a motorway is illegal and extremely dangerous. If you miss your exit, continue to the next one. (Rule 278)"},
+  {q:"On a smart motorway with a 50 mph sign displayed, what is the speed limit?",o:["It is advisory — 70 mph is still the limit","50 mph — it is a mandatory limit enforced by cameras","60 mph as a compromise","It depends on traffic density"],c:1,e:"On smart motorways, variable speed limits shown on signs are mandatory and camera-enforced. You must not exceed 50 mph when this is displayed. (Rule 258)"},
+  {q:"At what age can learner drivers use motorways in England?",o:["They cannot use motorways","17, but only with an approved driving instructor in a car with dual controls","18, after passing their test","21, on a full licence"],c:1,e:"Since 2018, learner drivers in England, Scotland and Wales can use motorways if accompanied by an approved driving instructor in a car fitted with dual controls. (Rule 253)"},
+],
+rules:[
+  {q:"What is the speed limit in a built-up area unless signs indicate otherwise?",o:["20 mph","30 mph","40 mph","50 mph"],c:1,e:"The default speed limit in a built-up area (one with street lights) is 30 mph unless signs show otherwise. (Road Traffic Regulation Act 1984)"},
+  {q:"What does a double white line in the centre of the road mean?",o:["You may overtake if the road is clear","You must not cross or straddle the line if the line nearest to you is solid","You may park on the left","The road is one-way"],c:1,e:"Double white lines where the line nearest to you is unbroken mean you must not cross or straddle them to overtake. (Rule 128)"},
+  {q:"At a roundabout, who has priority?",o:["Vehicles entering the roundabout","Vehicles already on the roundabout","The largest vehicle","The vehicle on the right"],c:1,e:"Traffic already on the roundabout (coming from your right) has priority unless signs or road markings indicate otherwise. (Rule 185)"},
+  {q:"What does a single yellow line at the kerb mean?",o:["No parking at any time","Restricted parking — check the sign for hours","No loading at any time","Parking is free here"],c:1,e:"A single yellow line means parking restrictions apply at certain times. There will be a nearby sign showing the restricted hours. (Rule 238)"},
+  {q:"What does a double yellow line at the kerb mean?",o:["No parking during working hours","No parking at any time of year","No loading or unloading","30-minute parking limit"],c:1,e:"Double yellow lines mean no parking at any time. You may stop briefly to load or unload unless kerb marks also prohibit loading. (Rule 238)"},
+  {q:"When must you NOT use your horn?",o:["When overtaking","In built-up areas between 11:30 pm and 7:00 am","On motorways","On A-roads"],c:1,e:"The horn must not be sounded in a stationary vehicle or in a built-up area between 11:30 pm and 7:00 am, except when another vehicle poses a danger. (Rules 112-113)"},
+  {q:"What is the meaning of a 'Stop' sign?",o:["Give way to traffic on the major road","Stop — you must come to a complete halt before proceeding","Slow down and check for traffic","Yield to pedestrians"],c:1,e:"A Stop sign (octagonal, red) requires you to stop completely and bring your vehicle to a full halt at the stop line before proceeding when safe. (Rule 172)"},
+  {q:"What is the national speed limit on a single carriageway road for a car?",o:["50 mph","60 mph","70 mph","55 mph"],c:1,e:"The national speed limit on single carriageway roads (outside built-up areas) is 60 mph for cars and motorcycles. (Road Traffic Regulation Act 1984)"},
+  {q:"What is the legal requirement for seatbelts?",o:["Front seat passengers only","All vehicle occupants who are 14 or over must wear one","Only the driver","Only passengers in the rear"],c:1,e:"All passengers aged 14 or over must wear a seatbelt if one is fitted. The driver is responsible for ensuring passengers under 14 are properly restrained. (Highway Code Rule 99)"},
+  {q:"When are you allowed to use hazard warning lights?",o:["When parking on double yellow lines","When your vehicle has broken down or is temporarily obstructing traffic","At all times when driving slowly","When waiting to turn right"],c:1,e:"Hazard warning lights may be used when your vehicle is stationary and posing a temporary hazard, or briefly on a motorway to warn of a hazard ahead. (Rule 116)"},
+],
+road_conditions:[
+  {q:"What is the safest following distance in icy conditions?",o:["Double the normal distance","Four times the normal distance","Ten times the normal distance","The same as dry conditions"],c:2,e:"In icy conditions stopping distances can be up to ten times greater than in dry conditions. The two-second rule becomes a 20-second rule. (Rule 126)"},
+  {q:"How should you brake on an icy road?",o:["Brake as hard as possible","Brake gently, early and progressively","Pump the brakes rapidly","Use the handbrake only"],c:1,e:"On ice or snow, brake gently and progressively. Harsh braking can cause the wheels to lock and the car to skid. Slow down early using engine braking where possible. (Rule 228)"},
+  {q:"What is aquaplaning?",o:["A type of water sport","When tyres lose contact with the road surface due to a film of water","When windscreen wipers fail in heavy rain","When the car engine overheats"],c:1,e:"Aquaplaning occurs when a layer of water builds up between the tyre and the road surface, causing the tyre to lose grip. Reduce speed in wet conditions to minimise the risk. (Rule 227)"},
+  {q:"You are driving in snow. What should you do to reduce the risk of skidding?",o:["Brake hard and often","Keep to a high gear and low speed","Accelerate sharply to maintain traction","Drive in the middle of the road"],c:1,e:"In snow, drive slowly in the highest gear appropriate. This reduces wheel spin and the risk of skidding. Accelerate and brake gently. (Rule 228)"},
+  {q:"When is fog classed as serious enough to use rear fog lights?",o:["Any time it is raining","When visibility drops below 100 metres","When visibility drops below 50 metres","Only in motorway fog"],c:1,e:"Rear fog lights must be used when visibility drops below 100 metres. Switch them off when visibility improves to avoid dazzling drivers behind you. (Rules 226, 236)"},
+  {q:"Which roads are most likely to ice over first?",o:["Main roads with heavy traffic","Motorways with many lanes","Bridges, overpasses and exposed roads","Roads in urban areas"],c:2,e:"Bridges, flyovers and exposed elevated roads cool faster than ground-level roads, so they ice over first. Take extra care in freezing conditions on these sections."},
+  {q:"What should you do if your vehicle begins to skid?",o:["Brake hard","Steer into the skid and ease off the accelerator","Steer away from the skid","Accelerate out of the skid"],c:1,e:"If you skid, steer into the direction of the skid and ease off the accelerator or brake. This helps restore steering control. (Rule 119)"},
+  {q:"Driving through a flooded road, what should you do afterwards?",o:["Nothing — modern cars dry automatically","Test your brakes gently to dry them out","Rev the engine hard to expel water","Avoid braking for 2 miles"],c:1,e:"After driving through water, your brakes may be wet and less effective. Apply them gently while moving to dry them out before you need to brake in earnest. (Rule 121)"},
+  {q:"What is the greatest cause of skidding?",o:["Wet road surfaces","Driver error — braking, steering or accelerating too harshly","Faulty tyres","High winds"],c:1,e:"Most skids are caused by the driver applying too much braking, steering or acceleration for the available grip. (Rule 119)"},
+  {q:"What does the 'two-second rule' measure?",o:["The time to check your mirrors","The minimum following distance in dry conditions","The time allowed to react at a junction","The gap before overtaking"],c:1,e:"The two-second rule ensures a safe following distance in dry conditions. Pick a fixed point ahead — when the vehicle in front passes it, you should not pass the same point for at least two seconds. (Rule 126)"},
+],
+signs:[
+  {q:"What shape is a 'Give Way' sign?",o:["Circular with a red border","Triangular pointing upward with a red border","Triangular pointing downward with a red border","Rectangular with a blue background"],c:2,e:"Give Way signs are an inverted triangle (pointing downward) with a red border. They are the only triangular sign that points down. (Highway Code — Road signs)"},
+  {q:"What does a circular sign with a red border and a number mean?",o:["A recommended speed","A minimum speed","A maximum speed limit","An advisory speed for bends"],c:2,e:"A circular sign with a red border showing a number is a mandatory maximum speed limit. You must not exceed this speed. (Highway Code — Road signs)"},
+  {q:"What does a blue circular sign mean?",o:["A warning","A prohibition","A mandatory instruction that must be followed","An advisory route"],c:2,e:"Blue circular signs give positive mandatory instructions — for example, turn left, keep left, or route for trams. You must comply with them. (Highway Code — Road signs)"},
+  {q:"What does a triangular sign with a red border mean?",o:["A mandatory instruction","A warning of a hazard ahead","The national speed limit applies","A direction to follow"],c:1,e:"Triangular signs with a red border are warning signs alerting drivers to a hazard ahead, such as a junction, school, or sharp bend. (Highway Code — Road signs)"},
+  {q:"What does a sign showing a white circle with a diagonal red line through it mean?",o:["No entry","End of restriction — national speed limit applies","No overtaking","No U-turns"],c:1,e:"This sign means the national speed limit applies. On a single carriageway this is 60 mph for cars; on a dual carriageway or motorway it is 70 mph. (Highway Code)"},
+  {q:"What does a red circular sign with a white horizontal bar mean?",o:["Give way","No entry","Speed limit ends","No overtaking"],c:1,e:"A red circle with a single white horizontal bar means 'no entry'. You must not enter the road from this direction. (Highway Code — Road signs)"},
+  {q:"A sign shows a red circle with two cars side-by-side. What does this mean?",o:["Two-way traffic ahead","No overtaking","Lane change required","Slow-moving vehicles must keep left"],c:1,e:"This sign means no overtaking. You must not overtake a moving motor vehicle where this sign is displayed. (Highway Code — Road signs)"},
+  {q:"What do zigzag lines at the side of the road near a crossing mean?",o:["No stopping at any time","No parking or overtaking near the crossing","Speed humps ahead","Bus stop ahead"],c:1,e:"Zigzag lines near pedestrian crossings mean no parking, stopping or overtaking. This helps maintain visibility for pedestrians. (Rule 191)"},
+  {q:"What does a brown sign with white text typically indicate?",o:["A motorway service area","A tourist attraction or place of interest","Road works","A National Park boundary"],c:1,e:"Brown signs with white text are tourist information signs directing drivers to places of interest. (Highway Code — Road signs)"},
+  {q:"What does a blue rectangular sign on a motorway mean?",o:["Direction to a place of interest","A mandatory instruction","Motorway information (junctions, services, distances)","Advisory route for heavy vehicles"],c:2,e:"Blue rectangular signs on motorways provide route information — such as junction numbers, destinations and distances. Motorway signs are always blue. (Highway Code — Road signs)"},
+],
+documents:[
+  {q:"What documents must you produce if asked by a police officer?",o:["Driving licence only","Driving licence, insurance certificate and MOT certificate","Driving licence, insurance, MOT and vehicle registration","Driving licence and passport"],c:1,e:"If asked by a police officer you must produce your driving licence, insurance certificate and (if applicable) MOT certificate. You have seven days to produce them at a police station if you do not have them with you. (Road Traffic Act 1988)"},
+  {q:"Who is legally responsible for ensuring a vehicle is insured?",o:["The insurance company","The registered keeper of the vehicle","The driver","The DVLA"],c:1,e:"The registered keeper of a vehicle is legally responsible for ensuring it is insured. Since 2011, Continuous Insurance Enforcement (CIE) means the vehicle must be insured even if it is not driven. (Road Traffic Act 1988)"},
+  {q:"How long is a photocard driving licence valid before the photo needs renewing?",o:["5 years","10 years","Until age 70","20 years"],c:1,e:"A photocard driving licence photo is valid for 10 years, after which it must be renewed. The entitlements themselves remain valid until age 70. (DVLA)"},
+  {q:"What is the minimum insurance cover required by law to drive in the UK?",o:["Third party, fire and theft","Fully comprehensive","Third party only","Personal accident cover"],c:2,e:"The legal minimum insurance required to drive a vehicle on public roads in the UK is third party insurance. This covers damage or injury to other people and property — not your own vehicle. (Road Traffic Act 1988)"},
+  {q:"When is an MOT required for a new car?",o:["After one year","After two years","After three years","Every year from registration"],c:2,e:"A new car requires its first MOT after three years, then annually. The MOT tests roadworthiness to minimum safety standards. (Road Traffic Act 1988)"},
+  {q:"What does 'Statutory Off-Road Notification' (SORN) mean?",o:["The vehicle is registered as stolen","The vehicle will not be used on a public road and is exempt from road tax","The vehicle has failed its MOT","The vehicle is involved in an accident investigation"],c:1,e:"A SORN means the registered keeper has declared the vehicle will not be used or kept on a public road. A valid SORN exempts the vehicle from Vehicle Excise Duty (road tax)."},
+  {q:"What penalty can you receive for driving without insurance?",o:["A verbal warning only","A fixed penalty notice, points on your licence and potentially a court summons","A fine only","Points on your licence only"],c:1,e:"Driving without insurance carries a fixed penalty of £300 and 6 penalty points. The case can be taken to court where an unlimited fine and disqualification may be imposed. (Road Traffic Act 1988)"},
+  {q:"If you sell your car, what must you do with the V5C?",o:["Give the whole document to the buyer","Tear it up — it is no longer valid","Complete the relevant section and send it to the DVLA, giving the buyer their section","Keep it for your records"],c:2,e:"When selling, complete the 'new keeper' section of the V5C, give the green 'new keeper' slip to the buyer, and send the remainder to the DVLA. (DVLA)"},
+],
+incidents:[
+  {q:"You are involved in an accident where someone is injured. What must you do?",o:["Drive on and report it later","Stop, give your details to anyone with reasonable grounds, and report to the police within 24 hours if required","Only stop if you caused the accident","Call your insurance company immediately and drive on"],c:1,e:"You must stop after any accident involving injury. You must give your name and address to anyone with reasonable grounds to ask. If you do not produce your insurance at the scene, report to police within 24 hours. (Road Traffic Act 1988)"},
+  {q:"What is the first thing you should do when arriving at the scene of an accident?",o:["Move casualties to the roadside","Make the scene as safe as possible","Administer first aid immediately","Take photographs"],c:1,e:"Making the scene safe is the priority — this prevents further accidents. Switch off engines, warn other traffic, call the emergency services, then attend to casualties. (Highway Code Rule 283)"},
+  {q:"You arrive at an accident. Someone is unconscious but breathing. What position should you put them in?",o:["Sitting upright","On their back with legs raised","The recovery position","Lying flat on their stomach"],c:2,e:"An unconscious but breathing casualty should be placed in the recovery position — on their side with the head tilted back — to keep the airway open and prevent choking. (Rule 283)"},
+  {q:"When should you NOT move an accident victim?",o:["If they have a suspected spinal injury, unless they are in immediate danger","If they are unconscious","If they are bleeding","If they are not breathing"],c:0,e:"Never move a casualty with a suspected spinal injury unless there is immediate life-threatening danger (e.g. fire). Moving them could cause permanent paralysis. (Rule 283)"},
+  {q:"A motorcyclist has been in an accident. Should you remove their helmet?",o:["Yes — always remove it","No — unless they are not breathing and you need to perform CPR","Yes — it may be causing breathing problems","Only if trained to do so"],c:1,e:"Do not remove a motorcyclist's helmet unless they have stopped breathing and you need to perform CPR. Removing the helmet could worsen a spinal injury. (Rule 283)"},
+  {q:"You witness an accident. A casualty is bleeding heavily. What should you do?",o:["Apply a tourniquet","Apply firm pressure directly to the wound","Elevate the limb and leave it","Wash the wound with water first"],c:1,e:"For heavy bleeding, apply firm direct pressure to the wound using a clean pad or cloth. Maintain pressure until medical help arrives. (Rule 283)"},
+  {q:"After a minor collision with no injuries, what should you exchange with the other driver?",o:["Only your name","Name, address, vehicle registration and insurance details","Only your insurance policy number","Your phone number only"],c:1,e:"You must exchange name, address, vehicle registration number and insurance details with anyone who has reasonable grounds to request them after an accident. (Road Traffic Act 1988)"},
+  {q:"What does 'DR ABC' stand for in first aid?",o:["Drive away, Report, Assess, Breathe, Calm","Danger, Response, Airway, Breathing, Circulation","Diagnose, Respond, Act, Bandage, Confirm","Danger, Report, Ambulance, Bleed control, CPR"],c:1,e:"DR ABC is the primary survey in first aid: Danger (is the scene safe?), Response (is the patient conscious?), Airway (is it clear?), Breathing (are they breathing?), Circulation (is there severe bleeding?). (Highway Code Rule 283)"},
+],
+vehicle_handling:[
+  {q:"What does 'coasting' mean?",o:["Driving at a steady speed on a motorway","Travelling with the clutch depressed or in neutral","Braking gently downhill","Driving with cruise control engaged"],c:1,e:"Coasting means travelling with the clutch depressed or the gearbox in neutral. It reduces engine braking, gives less control and wastes fuel. Avoid coasting, especially downhill. (Rule 122)"},
+  {q:"You are driving downhill. How should you use your brakes to prevent them overheating?",o:["Apply them continuously at low pressure","Use engine braking and apply brakes intermittently","Use the handbrake to slow down","Apply the brakes sharply and then release"],c:1,e:"Use a lower gear to provide engine braking on long descents. Apply the footbrake firmly and intermittently rather than continuously — this prevents brake fade caused by overheating. (Rule 226)"},
+  {q:"What is 'brake fade'?",o:["Brakes that respond more slowly when cold","A reduction in braking performance caused by overheating","Brakes that pull to one side","Worn brake pads"],c:1,e:"Brake fade occurs when brakes overheat due to continuous use (typically on long descents). The brakes become less effective. Use engine braking to avoid this. (Rule 226)"},
+  {q:"Your car starts to pull to one side when you brake. What is the most likely cause?",o:["The road is cambered","A tyre is under-inflated or a brake is faulty on one side","You are driving too fast","The steering is misaligned"],c:1,e:"Pulling to one side when braking most often indicates a faulty brake on one side or a significantly under-inflated tyre. Have the vehicle checked by a mechanic immediately."},
+  {q:"What is the most fuel-efficient way to drive?",o:["Accelerate hard and brake late","Drive at a steady speed in the highest appropriate gear","Drive slowly in a low gear","Use cruise control at all times"],c:1,e:"Smooth, progressive driving — accelerating gently and braking early — in the highest appropriate gear at a steady speed is most fuel-efficient. (Rule 123)"},
+  {q:"How does a heavy load in your car affect braking distance?",o:["It reduces braking distance","It makes no difference","It increases braking distance","It only affects steering"],c:2,e:"A heavier vehicle requires more force (and distance) to stop. If your car is heavily loaded, increase your following distance to allow for longer stopping distances."},
+  {q:"What effect does a roof rack (even when empty) have on your vehicle?",o:["No effect","It improves stability","It increases drag and fuel consumption","It lowers the centre of gravity"],c:2,e:"Even an empty roof rack increases aerodynamic drag, which reduces fuel economy. Remove roof racks and boxes when not in use. (Rule 97)"},
+  {q:"When overtaking, what should you check before pulling out?",o:["Only that the road ahead is clear","Mirrors, blind spot, road ahead is clear, it is safe and legal, and that you can complete the manoeuvre","Only your mirrors","Only the road ahead and then signal"],c:1,e:"Before overtaking, check mirrors, look into your blind spot, ensure the road ahead is clear for sufficient distance, that overtaking is legal, and that you can complete the manoeuvre safely. (Rules 162-169)"},
+]
+};
+
+var TOPICS=[
+  {id:"alertness",label:"Alertness"},
+  {id:"attitude",label:"Attitude"},
+  {id:"safety",label:"Vehicle safety"},
+  {id:"hazard",label:"Hazard awareness"},
+  {id:"vulnerable",label:"Vulnerable users"},
+  {id:"motorway",label:"Motorway rules"},
+  {id:"rules",label:"Rules of the road"},
+  {id:"road_conditions",label:"Road & weather"},
+  {id:"signs",label:"Traffic signs"},
+  {id:"documents",label:"Documents & legal"},
+  {id:"incidents",label:"Accidents"},
+  {id:"vehicle_handling",label:"Vehicle handling"}
+];
+
+var S={topic:null,mode:"practice",max:10,sq:0,sc:0,answered:false,q:null,used:{},ta:0,tc:0,streak:0,scores:{}};
+
+function $(id){return document.getElementById(id);}
+
+function saveP(){
+  try{localStorage.setItem("dvsa4",JSON.stringify({ta:S.ta,tc:S.tc,st:S.streak,sc:S.scores}));}catch(e){}
+}
+
+function loadP(){
+  try{
+    var d=JSON.parse(localStorage.getItem("dvsa4")||"null");
+    if(d){S.ta=d.ta||0;S.tc=d.tc||0;S.streak=d.st||0;S.scores=d.sc||{};}
+  }catch(e){}
+}
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("active");});
+  $("scr-"+id).classList.add("active");
+  window.scrollTo(0,0);
+}
+
+function updateStats(){
+  if(S.ta===0)return;
+  $("stats-sec").style.display="block";
+  $("st-ans").textContent=S.ta;
+  $("st-acc").textContent=Math.round((S.tc/S.ta)*100)+"%";
+  $("st-str").textContent=S.streak;
+}
+
+function buildGrid(){
+  var g=$("topic-grid");
+  g.innerHTML="";
+  TOPICS.forEach(function(t){
+    var sc=S.scores[t.id];
+    var weak=sc&&sc.total>=3&&(sc.correct/sc.total)<0.6;
+    var btn=document.createElement("button");
+    btn.className="topic-btn";
+    btn.type="button";
+    btn.dataset.id=t.id;
+    btn.innerHTML='<div class="t-label">'+t.label+(weak?'<span class="topic-dot"></span>':'')+'</div><span class="q-count">'+QB[t.id].length+' Q</span>';
+    btn.addEventListener("click",function(){
+      var id=this.dataset.id;
+      if(S.topic===id){S.topic=null;this.classList.remove("active");return;}
+      document.querySelectorAll(".topic-btn").forEach(function(b){b.classList.remove("active");});
+      this.classList.add("active");
+      S.topic=id;
+    });
+    g.appendChild(btn);
+  });
+}
+
+function getTopic(){
+  if(S.mode==="weak"){
+    var c=TOPICS.filter(function(t){var sc=S.scores[t.id];return!sc||sc.total<3||(sc.correct/sc.total)<0.7;});
+    var pool=c.length?c:TOPICS;
+    return pool[Math.floor(Math.random()*pool.length)].id;
+  }
+  return S.topic||TOPICS[Math.floor(Math.random()*TOPICS.length)].id;
+}
+
+function getQ(tid){
+  var pool=QB[tid];
+  if(!S.used[tid])S.used[tid]=[];
+  if(S.used[tid].length>=pool.length)S.used[tid]=[];
+  var i;
+  do{i=Math.floor(Math.random()*pool.length);}while(S.used[tid].indexOf(i)>=0);
+  S.used[tid].push(i);
+  var q={};
+  for(var k in pool[i])q[k]=pool[i][k];
+  q.topicId=tid;
+  return q;
+}
+
+function loadQ(){
+  S.answered=false;
+  $("result-row").style.display="none";
+  var tid=getTopic();
+  var q=getQ(tid);
+  S.q=q;
+  var tl=TOPICS.filter(function(t){return t.id===tid;})[0].label;
+  $("q-badge").textContent=tl;
+  var pct=Math.min(Math.round((S.sq/S.max)*100),100);
+  $("prog").style.width=pct+"%";
+  $("q-num").textContent=(S.sq+1)+" / "+S.max;
+  // Shuffle options
+  var idx=[0,1,2,3];
+  for(var i=3;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=idx[i];idx[i]=idx[j];idx[j]=tmp;}
+  var so=idx.map(function(i){return q.o[i];});
+  var ci=idx.indexOf(q.c);
+  S.q._so=so;S.q._ci=ci;
+  var html=so.map(function(o,i){
+    return '<button type="button" class="opt-btn" data-idx="'+i+'">'+o+'</button>';
+  }).join("");
+  $("q-card").innerHTML='<div class="q-text">'+q.q+'</div><div class="opts">'+html+'</div><div class="explanation" id="q-exp"></div>';
+  // Attach option listeners
+  $("q-card").querySelectorAll(".opt-btn").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      answer(parseInt(this.dataset.idx));
+    });
+  });
+}
+
+function answer(idx){
+  if(S.answered)return;
+  S.answered=true;
+  S.sq++;S.ta++;
+  var c=S.q._ci;var tid=S.q.topicId;
+  if(!S.scores[tid])S.scores[tid]={correct:0,total:0};
+  S.scores[tid].total++;
+  $("q-card").querySelectorAll(".opt-btn").forEach(function(b){b.disabled=true;b.setAttribute("disabled","disabled");});
+  $("q-card").querySelectorAll(".opt-btn")[c].classList.add("correct");
+  var lbl=$("res-lbl");
+  if(idx===c){S.sc++;S.tc++;S.streak++;S.scores[tid].correct++;lbl.textContent="✓ Correct!";lbl.className="res-lbl ok";}
+  else{S.streak=0;$("q-card").querySelectorAll(".opt-btn")[idx].classList.add("wrong");lbl.textContent="✗ Incorrect";lbl.className="res-lbl bad";}
+  $("q-exp").textContent=S.q.e;
+  $("q-exp").style.display="block";
+  $("result-row").style.display="flex";
+  saveP();
+  var done=S.sq>=S.max;
+  var nb=$("next-btn");
+  if(done){nb.textContent="See results →";nb._goResults=true;}
+  else{nb.textContent="Next →";nb._goResults=false;}
+}
+
+function showResults(){
+  var pct=Math.round((S.sc/S.sq)*100);
+  var pass=S.mode==="mock"?pct>=86:pct>=70;
+  $("r-pct").textContent=pct+"%";
+  $("r-pct").className="big-pct "+(pass?"pass":"fail");
+  $("r-verdict").textContent=S.mode==="mock"?(pass?"🎉 Pass!":"Not quite — keep going!"):(pct>=90?"Excellent!":pct>=70?"Good work!":"Keep practising!");
+  $("r-sub").textContent=S.mode==="mock"?(pass?"You scored "+S.sc+"/50 — above the 86% pass mark.":"You scored "+S.sc+"/50 — you need 43 correct to pass."):(S.sc+" correct out of "+S.sq);
+  $("r-correct").textContent=S.sc;
+  $("r-wrong").textContent=S.sq-S.sc;
+  $("r-total").textContent=S.sq;
+  var bar=$("r-bar");
+  bar.style.background=pass?"var(--green)":"var(--red)";
+  showScreen("results");
+  setTimeout(function(){bar.style.width=pct+"%";},100);
+}
+
+// ── Wire up all buttons after DOM ready ──────────────────────────────────
+document.addEventListener("DOMContentLoaded",function(){
+  loadP();
+  buildGrid();
+  updateStats();
+
+  // Mode buttons
+  $("mode-row").addEventListener("click",function(e){
+    var btn=e.target.closest(".mode-btn");
+    if(!btn)return;
+    $("mode-row").querySelectorAll(".mode-btn").forEach(function(b){b.classList.remove("active");});
+    btn.classList.add("active");
+    S.mode=btn.dataset.mode;
+    S.max=S.mode==="mock"?50:10;
+    $("start-btn").textContent=S.mode==="mock"?"Start mock test (50 Q)":"Start practice";
+  });
+
+  // Start button
+  $("start-btn").addEventListener("click",function(){
+    S.sq=0;S.sc=0;S.used={};
+    showScreen("q");
+    loadQ();
+  });
+
+  // Back button
+  $("back-btn").addEventListener("click",function(){
+    showScreen("home");
+    buildGrid();
+    updateStats();
+  });
+
+  // Next button
+  $("next-btn").addEventListener("click",function(){
+    if(this._goResults){showResults();}
+    else{loadQ();}
+  });
+
+  // Again button
+  $("again-btn").addEventListener("click",function(){
+    showScreen("home");
+    buildGrid();
+    updateStats();
+  });
+});
+</script>
+</body>
+</html>
